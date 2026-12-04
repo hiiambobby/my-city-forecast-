@@ -36,7 +36,7 @@ const conditions = [
   [[61, 63, 65, 66, 67], "باران", "🌧️"], [[71, 73, 75, 77], "برف", "❄️"],
   [[80, 81, 82], "رگبار باران", "🌧️"], [[85, 86], "رگبار برف", "🌨️"],
   [[95, 96, 99], "رعد و برق", "⛈️"]
-];
+]; //these are our weather code s
 
 // Translate a WMO code for either the current or daily reading.
 function weather(code, night = false) {
@@ -193,6 +193,7 @@ async function getJSON(url) {
 }
 
 // Load fresh weather, reuse a recent entry, or recover from a failed refresh.
+//برای بخش انتهایی فایل که حافظه ی موقت است
 async function loadWeather(city) {
   const key = keyFor(city);
   const entry = read(key);
@@ -231,7 +232,7 @@ async function search(query) {
   } else if (cities.length === 1) {
     await loadWeather(cities[0]);
   } else {
-    el("message").textContent = "شهر موردنظر را انتخاب کنید.";
+    el("message").textContent = "کدام شهر؟🦊";
     for (const city of cities) el("matches").append(cityButton(city, cities));
   }
 }
@@ -248,7 +249,7 @@ async function runRequest(action, input) {
   try {
     await action(input);
   } catch {
-    el("message").textContent = "دریافت اطلاعات ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
+    el("message").textContent = "دریافت اطلاعات ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.🌐";
   } finally {
     busy = false;
     el("submit").disabled = false;
@@ -263,7 +264,7 @@ el("search").addEventListener("submit", function submitSearch(event) {
   const query = el("query").value.trim();
   if (!query) {
     el("matches").replaceChildren();
-    el("message").textContent = "لطفاً نام شهر را وارد کنید.";
+    el("message").textContent = "هنوز که چیزی وارد نکردی!🐰";
     el("query").focus();
     return;
   }

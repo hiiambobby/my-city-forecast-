@@ -69,14 +69,9 @@ main {
   color: #426951;
 }
 
-/* Ground the house in grass. */
-.grass {
-  fill: #97ad64;
-}
-
 /* Use clay tiles on the roof. */
 .roof {
-  fill: #bd5237;
+  fill: url(#tiles);
 }
 
 /* Reflect the sky in the windows. */
@@ -417,4 +412,20 @@ dd {
   .garden {
     width: 100%;
   }
+}
+
+
+/* extra style for the search botton */
+#submit {
+  display: grid;
+  place-items: center;
+  min-inline-size: 3.25rem;
+  padding-inline: .75rem;
+  border-radius: .85rem;
+}
+
+/* resizing the 🔎 botton */
+#submit span {
+  font-size: 1.7rem;
+  line-height: 1;
 }
