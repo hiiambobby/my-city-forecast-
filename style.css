@@ -51,3 +51,24 @@ button {
   color: #fff;
   cursor: pointer;
 }
+
+/* Let users pick a city even on a narrow screen. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* Distinguish search results from the submit button. */
+.choices button {
+  background: #eef2ed;
+  color: #303c35;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Indicate a request in progress. */
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
