@@ -1,88 +1,303 @@
-/* Include padding and borders in element widths. */
+/* Include padding in measured widths. */
 * {
   box-sizing: border-box;
 }
 
-/* Set a readable base for the Persian page. */
+/* Respect hidden sections even when they have layout styles. */
+[hidden] {
+  display: none !important;
+}
+
+/* Set the page palette and Persian-friendly typography. */
 body {
   margin: 0;
-  background: #f5f4ee;
-  color: #303c35;
-  font: 1rem/1.8 Tahoma, Arial, sans-serif;
+  background: #f5efdf;
+  color: #463326;
+  font: 1rem/1.8 "Vazirmatn", Tahoma, Arial, sans-serif;
 }
 
-/* Center the form and leave room on narrow screens. */
+/* Center the forecast dashboard. */
 main {
-  width: min(40rem, calc(100% - 2rem));
-  margin: 3rem auto;
+  width: min(1120px, 94%);
+  margin: clamp(1rem, 3vw, 2.5rem) auto;
 }
 
-/* Keep the field label above the controls. */
+/* Frame the cottage and leave clear sky behind the title. */
+.sky {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  min-height: clamp(235px, 29vw, 340px);
+  display: grid;
+  align-items: center;
+  padding: 2rem 6%;
+  background: linear-gradient(160deg, #afd4ca, #f5e9c8 68%, #ffe5bc);
+  color: #304934;
+}
+
+/* Anchor the illustration to the bottom left. */
+.garden {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(65%, 720px);
+  pointer-events: none;
+}
+
+/* Warm afternoon sunlight. */
+.sun {
+  fill: #ffdd87;
+}
+
+/* Pale clouds behind the cottage. */
+.cloud {
+  fill: #fff9e5;
+}
+
+/* Separate distant hills from the meadow. */
+.far {
+  fill: #aaba95;
+}
+
+/* Layer a darker hillside behind the trees. */
+.near {
+  fill: #849d70;
+}
+
+/* Tint the evergreens. */
+.woods {
+  color: #426951;
+}
+
+/* Ground the house in grass. */
+.grass {
+  fill: #97ad64;
+}
+
+/* Use clay tiles on the roof. */
+.roof {
+  fill: #bd5237;
+}
+
+/* Reflect the sky in the windows. */
+.glass {
+  fill: #a9ced0;
+}
+
+/* Cover the roof only during snow or snow showers. */
+.sky:not(.snowing) .snow {
+  display: none;
+}
+
+/* Set snow against the clay tiles. */
+.snow {
+  fill: #fffdf4;
+  stroke: #dfedf0;
+}
+
+/* Cool the sky after sunset. */
+.sky.night {
+  background: linear-gradient(155deg, #192f3a, #394e56 74%, #526363);
+  color: #fff3d2;
+}
+
+/* Turn the sun into a moon. */
+.night .sun {
+  fill: #fff5cc;
+}
+
+/* Dim the clouds at night. */
+.night .cloud {
+  opacity: .15;
+}
+
+/* Shade the landscape while keeping the windows bright. */
+.night :is(.far, .near, .grass, .woods, .roof) {
+  filter: brightness(.58);
+}
+
+/* Light the cottage from within. */
+.night .glass {
+  fill: #ffcf63;
+  filter: drop-shadow(0 0 7px #ffc446);
+}
+
+/* Let smoke rise slowly above the chimney. */
+.smoke {
+  stroke: #fffdf1;
+  opacity: .65;
+  animation: drift 5s ease-in-out infinite;
+}
+
+/* Move the plume with a light breeze. */
+@keyframes drift {
+
+  /* Start close to the chimney. */
+  from {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+
+  /* Briefly reveal the smoke. */
+  35% {
+    opacity: .8;
+  }
+
+  /* Dissolve into the sky. */
+  to {
+    transform: translate(14px, -25px);
+    opacity: 0;
+  }
+}
+
+/* Respect reduced motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+
+  /* Keep a still plume. */
+  .smoke {
+    animation: none;
+  }
+}
+
+/* Keep the heading above the landscape. */
+.intro {
+  position: relative;
+}
+
+/* Scale the page title with screen size. */
+h1 {
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Keep supporting text close to the title. */
+.intro p {
+  margin: .25rem 0 0;
+}
+
+/* Use compact section headings. */
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 .65rem;
+}
+
+/* Set a botanical ornament beside the form and forecast titles. */
+label::before,
+#outlook::before {
+  content: "❧";
+  display: inline-block;
+  color: #617741;
+  margin-left: .45rem;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+/* Group the search controls on a parchment surface. */
+.search-panel {
+  background: #fffbef;
+  border: 1px solid #dccbb0;
+  box-shadow: 0 5px 14px #6037130b;
+  border-radius: 1.25rem;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  margin: 1rem 0;
+}
+
+/* Label the search field. */
 label {
   display: block;
-  margin-bottom: .4rem;
+  font-weight: bold;
+  margin-bottom: .45rem;
 }
 
-/* Place the field beside the submit button. */
+/* Keep the search field and button together. */
 .controls {
   display: flex;
-  gap: .5rem;
+  gap: .55rem;
 }
 
-/* Match control typography to the page. */
-input,
-button {
-  font: inherit;
-  border: 1px solid #86958c;
-  border-radius: .5rem;
-  padding: .5rem .75rem;
-}
-
-/* Keep the input right-aligned and allow it to shrink. */
+/* Inherit Persian typography in controls. */
+button,
 input {
-  flex: 1 1 0;
+  font: inherit;
+  border-radius: .7rem;
+}
+
+/* Give the search field the remaining width. */
+input {
+  flex: 1;
   min-width: 0;
   text-align: right;
+  padding: .65rem .9rem;
+  border: 1px solid #bea98c;
+  background: #fffef9;
+  color: inherit;
 }
 
-/* Make the submit action easy to identify. */
+/* Style primary actions. */
 button {
-  background: #395f4a;
-  color: #fff;
   cursor: pointer;
+  border: 1px solid transparent;
+  padding: .55rem 1rem;
+  background: repeating-linear-gradient(175deg, #ffffff08 0 2px, transparent 2px 7px), #79462f;
+  box-shadow: 0 3px 0 #532e20;
+  font-weight: 600;
+  color: white;
 }
 
-/* Let users pick a city even on a narrow screen. */
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
+/* Indicate hover on active buttons. */
+button:hover:enabled {
+  filter: brightness(.91);
 }
 
-/* Distinguish search results from the submit button. */
-.choices button {
-  background: #eef2ed;
-  color: #303c35;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+/* Make keyboard focus visible. */
+:focus-visible {
+  outline: 3px solid #98501e;
+  outline-offset: 3px;
 }
 
-/* Indicate a request in progress. */
+/* Indicate requests in progress. */
 button:disabled {
   opacity: .6;
   cursor: wait;
 }
 
-/* Hide the report until a forecast is ready. */
-[hidden] {
-  display: none !important;
+/* Separate recent cities from search. */
+#history {
+  margin-top: 1rem;
+}
+
+/* Wrap city options within the panel. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+/* Differentiate selectable city buttons. */
+.choices button,
+#unit {
+  background: #edf0db;
+  color: #385031;
+  border-color: #b3bc91;
+  box-shadow: 0 2px 0 #c5c9a7;
+}
+
+/* Give status messages space when present. */
+#message {
+  margin: .7rem 0 0;
+}
+
+/* Collapse unused message space. */
+#message:empty {
+  margin: 0;
 }
 
 /* Use a pale sky for daytime weather. */
 #current {
   border-radius: 1.25rem;
   padding: clamp(1.2rem, 4vw, 2.5rem);
-  background: linear-gradient(115deg, #dce9df, #eef4ef);
+  background: linear-gradient(115deg, #d5deba, #efe8c8 55%, #f9dcb4);
   color: #36482c;
 }
 
@@ -155,8 +370,8 @@ dd {
 
 /* Highlight today's forecast. */
 .day:first-child {
-  background-color: #e4eee6;
-  border-color: #9caf9e;
+  background-color: #f7e3bf;
+  border-color: #b48855;
 }
 
 /* Keep weekday headings compact. */
@@ -176,22 +391,30 @@ dd {
   font-size: 1.85rem;
 }
 
-/* Stack the forecast cards on narrow screens. */
+/* Adapt the dashboard to phones. */
 @media (max-width: 599.98px) {
 
-  /* Use one column for the forecast. */
+  /* Stack forecast cards at narrow widths. */
   #days {
     grid-template-columns: minmax(0, 1fr);
   }
-}
 
-/* Give the recent-city shortcuts space below the form. */
-#history {
-  margin-top: 1rem;
-}
+  /* Use the width of each mobile forecast row. */
+  .day {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    padding: .65rem;
+  }
 
-/* Match the unit switch to the city choice buttons. */
-#unit {
-  background: #eef2ed;
-  color: #303c35;
+  /* Place the title above the cottage on small screens. */
+  .sky {
+    padding: 1.25rem .6rem 45vw;
+    text-align: center;
+  }
+
+  /* Show the full garden below the title. */
+  .garden {
+    width: 100%;
+  }
 }

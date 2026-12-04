@@ -5,26 +5,147 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>هوای شهر من</title>
+  <link id="favicon" rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 
 <body>
   <main>
-    <h1>هوای شهر من</h1>
-    <form id="search">
-      <label for="query">نام شهر</label>
-      <div class="controls">
-        <input id="query" type="search" dir="rtl" placeholder="نام شهر را وارد کنید" autocomplete="off">
-        <button id="submit" type="submit">جست‌وجو</button>
+    <header class="sky">
+      <svg class="garden" viewBox="0 0 720 340" aria-hidden="true">
+        <defs>
+          <g id="pine">
+            <path fill="#694832" d="M-4 0v-100h8V0z" />
+            <path fill="currentColor" d="M0-192L-30-125l13-5-29 53 20-5-34 59Q0-8 60-23L26-82l20 5-29-53 13 5Z" />
+            <path fill="#263e34" opacity=".22" d="M0-192v177l60-8-34-59 20 5-29-53 13 5Z" />
+          </g>
+          <g id="bloom">
+            <path d="M0 0q6 10 2 28M2 20Q-9 18-8 11Q0 11 2 20M3 15Q5 7 12 7Q11 14 3 15" fill="#537249" stroke="#537249"
+              stroke-width="2" />
+            <path fill="currentColor" d="M0-4C-7-15-14-3-6 0C-17 7-3 14 0 5C5 15 17 5 6 0C17-7 5-14 0-4" />
+            <circle r="3.5" fill="#e6a237" />
+          </g>
+          <g id="pane" stroke="#764833" stroke-width="4">
+            <rect width="49" height="57" rx="4" class="glass" />
+            <path d="M24 0v57M0 26h49" />
+            <path d="M-5 58h59" stroke-width="7" stroke-linecap="round" />
+          </g>
+          <g id="fence" fill="#bc8856" stroke="#916040" stroke-width="2">
+            <path d="M0 0h145v10H0zm0 24h145v10H0z" />
+            <path d="M8 47v-58l7-8 7 8v58m45 0v-58l7-8 7 8v58m45 0v-58l7-8 7 8v58" />
+          </g>
+        </defs>
+        <circle class="sun" cx="433" cy="84" r="42" />
+        <path class="cloud" d="M18 73q2-15 27-14 23-43 57-8 34-5 38 22zm480 39q3-14 25-15 17-35 49-5 30-2 36 20z" />
+        <path class="far" d="M0 142Q160 40 302 168Q435 82 600 197L720 340H0Z" />
+        <path class="near" d="M0 210Q120 139 311 231Q487 141 598 227L720 340H0Z" />
+        <g class="woods">
+          <use href="#pine" transform="translate(42 267) scale(1.31)" />
+          <use href="#pine" transform="translate(122 255) scale(.95)" />
+          <use href="#pine" transform="translate(409 267) scale(.79)" />
+          <use href="#pine" transform="translate(477 277) scale(1.14)" />
+          <use href="#pine" transform="translate(551 288) scale(.66)" />
+        </g>
+        <path class="grass" d="M0 255Q200 225 388 260T720 340H0Z" />
+        <path fill="#e6bc80" d="M229 265Q365 285 244 340H136Q314 291 209 265" />
+        <use href="#fence" x="-20" y="247" />
+        <use href="#fence" x="439" y="252" />
+        <g stroke="#693f2d" stroke-linejoin="round" stroke-width="5">
+          <path fill="#be6041" d="M322 127V71h31v56zM316 70V58h43v12z" />
+          <path class="smoke" d="M338 46C309 21 376 32 352 0" fill="none" stroke-linecap="round" stroke-width="15" />
+          <path fill="#e8b579" d="M219 106h133l64 79v84H219z" />
+          <path fill="#ffe0a8" d="M125 269v-90l91-96 89 96v90z" />
+          <path class="roof" d="M215 82h143l77 106H300z" />
+          <path fill="none" stroke-width="3" opacity=".45"
+            d="M238 110h140m-118 27h138m-115 27h133M284 83l80 104M324 83l79 104" />
+          <path class="roof" d="M107 184L215 69l106 115-13 12-93-100-96 100z" />
+          <path class="snow"
+            d="M105 181L214 65l147 10 76 106q-17 11-30-10t-20-12q-12 14-24-4l-35-47-83-11-30-12-101 108Z" />
+          <circle class="glass" cx="215" cy="147" r="19" />
+          <path d="M215 129v36m-18-18h36" stroke-width="3" />
+          <path fill="#597352" d="M191 270v-58a25 25 0 0 1 50 0v58Z" />
+          <circle fill="#f6cb69" cx="229" cy="239" r="4" stroke-width="2" />
+        </g>
+        <use href="#pane" transform="translate(137 205) scale(.84)" />
+        <use href="#pane" transform="translate(251 205) scale(.84)" />
+        <use href="#pane" transform="translate(340 202) scale(.87)" />
+        <g fill="#65834c">
+          <circle cx="95" cy="278" r="32" />
+          <circle cx="139" cy="278" r="23" />
+          <circle cx="412" cy="271" r="26" />
+          <circle cx="447" cy="275" r="34" />
+        </g>
+        <!-- The bunny and fox nap side by side with their heads touching. -->
+        <g transform="translate(253 247)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="74" cy="63" rx="73" ry="7" fill="#41613d" opacity=".35" />
+          <!-- The fox's body and tail curl to the right. -->
+          <g stroke="#733e2a">
+            <path fill="#cf7541" d="M77 52q3-15 18-23 19-10 35 2 15 11 11 24-4 11-23 11H90q-18 0-13-14Z" />
+            <path fill="#ef9b57" d="M141 44q9 12-5 19-11 6-30 3-10-2-19-1 7-13 22-12 21 2 32-9Z" />
+            <path fill="#fff2db" stroke="none" d="M90 63q7-10 19-9l-4 4 5 2-4 5q-9-2-16-2Z" />
+          </g>
+          <!-- The bunny rests on the same patch of grass, body tucked left. -->
+          <g stroke="#725341">
+            <circle cx="12" cy="54" r="8" fill="#fff7e5" />
+            <path fill="#e6d0b2" d="M14 54q0-17 15-23 14-6 27 7 9 8 11 19 3 9-8 9H30q-15 0-16-12Z" />
+            <path d="M30 61q11-3 10-13m10 14q6-3 12 0" fill="none" />
+            <path fill="#fff2dc" d="M44 24Q26 7 30-5q3-6 10 2 9 9 12 21 4-20 14-24 8-2 2 13l-7 15Z" />
+            <path d="M44 15 35 1m22 16 7-16" stroke="#d99091" fill="none" />
+          </g>
+          <!-- Both faces tilt toward the point where their foreheads meet. -->
+          <g stroke="#733e2a">
+            <path fill="#e99053"
+              d="M71 31q-3-10 1-23 10 2 16 10l8 1q7-9 19-12 2 15-4 25l4 7q-13 3-21 12-11 8-23-3L65 40Z" />
+            <path fill="#efb59b" stroke="none" d="M73 26q-1-8 0-14 7 2 10 8Zm26-5q7-7 13-9l-2 15Z" />
+            <path fill="#fff2db" stroke="none" d="M67 40q10 1 16 4 8-9 29-7-10 4-18 13-13 8-23-3Z" />
+            <path d="M85 36q5 3 10-1m-25 9 4 1" fill="none" />
+          </g>
+          <g stroke="#725341">
+            <path fill="#fff2dc" d="M36 33q2-14 17-15 12-1 18 11 4 8-2 16-4 5-14 6-12 1-18-7-3-5-1-11Z" />
+            <path d="M47 35q5 4 9 0m10 4 3-1" fill="none" />
+            <ellipse cx="55" cy="42" rx="4" ry="2" fill="#efb0a0" stroke="none" />
+          </g>
+        </g>
+        <g color="#ffebc4">
+          <use href="#bloom" x="19" y="285" />
+          <use href="#bloom" x="79" y="267" />
+          <use href="#bloom" x="136" y="300" />
+          <use href="#bloom" x="415" y="285" />
+          <use href="#bloom" x="501" y="299" />
+          <use href="#bloom" x="589" y="305" />
+        </g>
+        <g color="#c74e36">
+          <use href="#bloom" x="55" y="308" />
+          <use href="#bloom" x="110" y="286" />
+          <use href="#bloom" x="162" y="271" />
+          <use href="#bloom" x="451" y="270" />
+          <use href="#bloom" x="535" y="281" />
+          <use href="#bloom" x="370" y="322" />
+        </g>
+      </svg>
+      <div class="intro">
+        <h1>هوای شهر من</h1>
+        <p>هوای اکنون و پیش‌بینی هفت روز آینده</p>
       </div>
-    </form>
-    <div id="history" hidden>
-      <h2>شهرهای اخیر</h2>
-      <div id="recent" class="choices"></div>
-    </div>
-    <p id="message" role="status"></p>
-    <div id="matches" class="choices"></div>
+    </header>
+    <section class="search-panel" aria-label="جست‌وجوی شهر">
+      <form id="search">
+        <label for="query">نام شهر</label>
+        <div class="controls">
+          <input id="query" type="search" dir="rtl" placeholder="نام شهر را وارد کنید" autocomplete="off">
+          <button id="submit" type="submit">جستجو</button>
+        </div>
+      </form>
+      <div id="history" hidden>
+        <h2>شهرهای اخیر</h2>
+        <div id="recent" class="choices"></div>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+      <div id="matches" class="choices"></div>
+    </section>
     <div id="report" hidden>
       <section id="current" aria-labelledby="place">
         <div class="card-head">

@@ -24,11 +24,6 @@ function save(key, value) {
 }
 
 const freshFor = 30 * 60 * 1000;
-// Share the forecast between all names for a coordinate pair.
-function keyFor(city) {
-  return "forecast:" + city.latitude + "," + city.longitude;
-}
-
 const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
 const storedRecent = read("recent");
 let recent = Array.isArray(storedRecent) ? storedRecent.filter(validCity).slice(0, 5) : [];
@@ -62,6 +57,11 @@ function element(tag, value, className) {
 // Require usable coordinates before showing a saved or returned city.
 function validCity(city) {
   return city && typeof city.name === "string" && Number.isFinite(city.latitude) && Number.isFinite(city.longitude);
+}
+
+// Share the forecast between all names for a coordinate pair.
+function keyFor(city) {
+  return "forecast:" + city.latitude + "," + city.longitude;
 }
 
 // Display the city, with extra regional detail for ambiguous matches.
@@ -161,13 +161,16 @@ function render() {
   const night = current.is_day === 0;
   const [description, icon] = weather(current.weather_code, night);
   el("current").classList.toggle("night", night);
+  const cottage = document.querySelector(".sky");
+  cottage.classList.toggle("night", night);
+  cottage.classList.toggle("snowing", description === "برف" || description === "رگبار برف");
   el("place").textContent = cityName(city, false);
   el("condition").textContent = icon + " " + description;
   el("temperature").textContent = temperature(current.temperature_2m, units.temperature_2m);
   el("feels").textContent = temperature(current.apparent_temperature, units.apparent_temperature || units.temperature_2m);
   el("humidity").textContent = measure(current.relative_humidity_2m, units.relative_humidity_2m);
   el("wind").textContent = measure(current.wind_speed_10m, units.wind_speed_10m);
-  el("unit").textContent = unit === "C" ? "نمایش به فارنهایت" : "نمایش به سلسیوس";
+  el("unit").textContent = unit === "C" ? "نمایش به فارنهایت🐰" : "نمایش به سلسیوس🦊";
   el("days").replaceChildren();
   for (let i = 0; i < 7; i++) el("days").append(dayCard(daily, data.daily_units || {}, i));
   el("report").hidden = false;
@@ -224,7 +227,7 @@ async function search(query) {
   const data = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=fa`);
   const cities = (data.results || []).filter(validCity);
   if (!cities.length) {
-    el("message").textContent = "شهری با این نام پیدا نشد";
+    el("message").textContent = " 💔 شهری با این نام پیدا نکردیم";
   } else if (cities.length === 1) {
     await loadWeather(cities[0]);
   } else {
@@ -240,7 +243,7 @@ async function runRequest(action, input) {
   el("submit").disabled = true;
   el("report").hidden = true;
   el("matches").replaceChildren();
-  el("message").textContent = "در حال دریافت اطلاعات…";
+  el("message").textContent = "در حال دریافت اطلاعات⏳";
   for (const button of el("recent").children) button.disabled = true;
   try {
     await action(input);
