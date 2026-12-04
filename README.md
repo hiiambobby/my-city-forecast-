@@ -1,1 +1,1 @@
-"# my-city-forecast-" 
+I made this frontend project for my web programming course midterm. The little cottage illustration is the only extra I added.
