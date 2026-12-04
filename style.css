@@ -184,3 +184,14 @@ dd {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Give the recent-city shortcuts space below the form. */
+#history {
+  margin-top: 1rem;
+}
+
+/* Match the unit switch to the city choice buttons. */
+#unit {
+  background: #eef2ed;
+  color: #303c35;
+}

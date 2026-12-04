@@ -30,6 +30,9 @@ function keyFor(city) {
 }
 
 const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
+const storedRecent = read("recent");
+let recent = Array.isArray(storedRecent) ? storedRecent.filter(validCity).slice(0, 5) : [];
+let unit = read("unit") === "F" ? "F" : "C";
 let shown = null;
 let busy = false;
 const conditions = [
@@ -93,6 +96,24 @@ function persianDigit(digit) {
   return "۰۱۲۳۴۵۶۷۸۹"[digit];
 }
 
+// Refresh the five recent-city shortcuts.
+function renderHistory() {
+  el("recent").replaceChildren();
+  for (const city of recent) el("recent").append(cityButton(city, recent));
+  el("history").hidden = !recent.length;
+}
+
+// Store one history entry per location, most recent first.
+function remember(city) {
+  const next = [city];
+  for (const item of recent) {
+    if (keyFor(item) !== keyFor(city) && next.length < 5) next.push(item);
+  }
+  recent = next;
+  save("recent", recent);
+  renderHistory();
+}
+
 // Localize the measurement from the units supplied by the service.
 function measure(value, symbol) {
   if (!Number.isFinite(value)) return "—";
@@ -111,11 +132,11 @@ function measure(value, symbol) {
   };
   return `${number} ${labels[symbol] || symbol || ""}`;
 }
-// Display the temperature in Celsius.
+// Convert from the source temperature unit without changing the saved forecast.
 function temperature(value, source) {
   if (!Number.isFinite(value)) return "—";
   const celsius = source === "°F" ? (value - 32) * 5 / 9 : value;
-  return measure(celsius, "°C");
+  return measure(unit === "F" ? celsius * 9 / 5 + 32 : celsius, "°" + unit);
 }
 
 // Build one card from the same index in each daily series.
@@ -146,6 +167,7 @@ function render() {
   el("feels").textContent = temperature(current.apparent_temperature, units.apparent_temperature || units.temperature_2m);
   el("humidity").textContent = measure(current.relative_humidity_2m, units.relative_humidity_2m);
   el("wind").textContent = measure(current.wind_speed_10m, units.wind_speed_10m);
+  el("unit").textContent = unit === "C" ? "نمایش به فارنهایت" : "نمایش به سلسیوس";
   el("days").replaceChildren();
   for (let i = 0; i < 7; i++) el("days").append(dayCard(daily, data.daily_units || {}, i));
   el("report").hidden = false;
@@ -191,6 +213,7 @@ async function loadWeather(city) {
   }
   shown = { city, data };
   render();
+  remember(city);
   el("query").value = city.name;
   el("message").textContent = notice;
 }
@@ -218,6 +241,7 @@ async function runRequest(action, input) {
   el("report").hidden = true;
   el("matches").replaceChildren();
   el("message").textContent = "در حال دریافت اطلاعات…";
+  for (const button of el("recent").children) button.disabled = true;
   try {
     await action(input);
   } catch {
@@ -242,3 +266,12 @@ el("search").addEventListener("submit", function submitSearch(event) {
   }
   runRequest(search, query);
 });
+
+// Persist the preferred unit and reuse the already loaded data.
+el("unit").addEventListener("click", function switchUnit() {
+  unit = unit === "C" ? "F" : "C";
+  save("unit", unit);
+  render();
+});
+
+renderHistory();
