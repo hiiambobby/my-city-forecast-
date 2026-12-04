@@ -72,3 +72,115 @@ button:disabled {
   opacity: .6;
   cursor: wait;
 }
+
+/* Hide the report until a forecast is ready. */
+[hidden] {
+  display: none !important;
+}
+
+/* Use a pale sky for daytime weather. */
+#current {
+  border-radius: 1.25rem;
+  padding: clamp(1.2rem, 4vw, 2.5rem);
+  background: linear-gradient(115deg, #dce9df, #eef4ef);
+  color: #36482c;
+}
+
+/* Switch the entire card to night colors. */
+#current.night {
+  background: linear-gradient(115deg, #1c3437, #3d5249);
+  color: #f2f7fa;
+}
+
+/* Align the place and unit control. */
+.card-head,
+.reading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+/* Emphasize the current temperature. */
+.reading strong {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.5;
+}
+
+/* Align the condition with the temperature. */
+.reading {
+  justify-content: flex-start;
+}
+
+/* Lay out the three current measurements. */
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  padding-top: 1rem;
+  margin: 1rem 0 0;
+  border-top: 1px solid #ab946a80;
+}
+
+/* Emphasize measurement values. */
+dd {
+  margin: 0;
+  font-weight: bold;
+}
+
+/* Separate the forecast from current conditions. */
+#outlook {
+  margin-top: 1.5rem;
+}
+
+/* Keep all seven days in one row. */
+#days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .45rem;
+}
+
+/* Give each day a bounded, readable surface. */
+.day {
+  background: #fffbef;
+  border: 1px solid #dccbb0;
+  box-shadow: 0 5px 14px #6037130b;
+  border-radius: 1rem;
+  padding: .8rem .25rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background-image: repeating-linear-gradient(transparent 0 26px, #865f3410 26px 27px);
+}
+
+/* Highlight today's forecast. */
+.day:first-child {
+  background-color: #e4eee6;
+  border-color: #9caf9e;
+}
+
+/* Keep weekday headings compact. */
+.day h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Stack daily measurements. */
+.day span {
+  display: block;
+  font-size: .88rem;
+}
+
+/* Make the forecast symbol easy to scan. */
+.day .icon {
+  font-size: 1.85rem;
+}
+
+/* Stack the forecast cards on narrow screens. */
+@media (max-width: 599.98px) {
+
+  /* Use one column for the forecast. */
+  #days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

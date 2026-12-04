@@ -21,6 +21,34 @@
     </form>
     <p id="message" role="status"></p>
     <div id="matches" class="choices"></div>
+    <div id="report" hidden>
+      <section id="current" aria-labelledby="place">
+        <div class="card-head">
+          <div><small>هوای اکنون</small>
+            <h2 id="place"></h2>
+          </div>
+        </div>
+        <div class="reading"><strong id="temperature" dir="ltr"></strong><span id="condition"></span></div>
+        <dl>
+          <div>
+            <dt>دمای احساسی</dt>
+            <dd id="feels"></dd>
+          </div>
+          <div>
+            <dt>رطوبت</dt>
+            <dd id="humidity"></dd>
+          </div>
+          <div>
+            <dt>سرعت باد</dt>
+            <dd id="wind"></dd>
+          </div>
+        </dl>
+      </section>
+      <section aria-labelledby="outlook">
+        <h2 id="outlook">پیش‌بینی هفت‌روزه</h2>
+        <div id="days"></div>
+      </section>
+    </div>
   </main>
 </body>
 

@@ -5,7 +5,24 @@ function el(id) {
   return document.getElementById(id);
 }
 
+const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
+let shown = null;
 let busy = false;
+const conditions = [
+  [[0], "صاف", "☀️"], [[1, 2], "کمی ابری", "🌤️"], [[3], "ابری", "☁️"],
+  [[45, 48], "مه", "🌫️"], [[51, 53, 55, 56, 57], "نم‌نم باران", "🌦️"],
+  [[61, 63, 65, 66, 67], "باران", "🌧️"], [[71, 73, 75, 77], "برف", "❄️"],
+  [[80, 81, 82], "رگبار باران", "🌧️"], [[85, 86], "رگبار برف", "🌨️"],
+  [[95, 96, 99], "رعد و برق", "⛈️"]
+];
+
+// Translate a WMO code for either the current or daily reading.
+function weather(code, night = false) {
+  for (const [codes, description, icon] of conditions) {
+    if (codes.includes(code)) return [description, night && code === 0 ? "🌙" : icon];
+  }
+  return ["نامشخص", "❔"];
+}
 
 // Insert API text without interpreting it as HTML.
 function element(tag, value, className) {
@@ -25,7 +42,7 @@ function cityName(city, withRegion) {
   return [city.name, withRegion && city.admin1, city.country].filter(Boolean).join("، ");
 }
 
-// Build a button that selects one location.
+// Build a button that loads a city's coordinates directly.
 function cityButton(city, choices) {
   const name = cityName(city, true);
   let label = name;
@@ -40,10 +57,9 @@ function cityButton(city, choices) {
   const button = element("button", label);
   button.type = "button";
   button.disabled = busy;
-  // Show the coordinates of the selected result.
+  // Skip geocoding when a location has already been resolved.
   button.addEventListener("click", function selectCity() {
-    el("matches").replaceChildren();
-    showCity(city);
+    runRequest(loadWeather, city);
   });
   return button;
 }
@@ -53,6 +69,73 @@ function persianDigit(digit) {
   return "۰۱۲۳۴۵۶۷۸۹"[digit];
 }
 
+// Localize the measurement from the units supplied by the service.
+function measure(value, symbol) {
+  if (!Number.isFinite(value)) return "—";
+
+  const number = numbers.format(value);
+
+  if (symbol === "%") return `\u2066${number}٪\u2069`;
+  if (symbol === "°C" || symbol === "°F") {
+    return `\u2066${number} ${symbol}\u2069`;
+  }
+
+  const labels = {
+    "km/h": "کیلومتر بر ساعت",
+    "m/s": "متر بر ثانیه",
+    "mp/h": "مایل بر ساعت"
+  };
+  return `${number} ${labels[symbol] || symbol || ""}`;
+}
+// Display the temperature in Celsius.
+function temperature(value, source) {
+  if (!Number.isFinite(value)) return "—";
+  const celsius = source === "°F" ? (value - 32) * 5 / 9 : value;
+  return measure(celsius, "°C");
+}
+
+// Build one card from the same index in each daily series.
+function dayCard(daily, units, i) {
+  const date = new Date(daily.time[i] + "T12:00:00Z");
+  const weekday = date.toLocaleDateString("fa-IR", { weekday: "long", timeZone: "UTC" });
+  const [description, icon] = weather(daily.weather_code[i]);
+  const card = element("article", "", "day");
+  const symbol = element("span", icon, "icon");
+  symbol.setAttribute("aria-label", description);
+  card.append(element("h3", i === 0 ? "امروز" : weekday), symbol, element("span", description),
+    element("span", "بیشینه " + temperature(daily.temperature_2m_max[i], units.temperature_2m_max)),
+    element("span", "کمینه " + temperature(daily.temperature_2m_min[i], units.temperature_2m_min)),
+    element("span", "بارش " + measure(daily.precipitation_probability_max[i], units.precipitation_probability_max || "%")));
+  return card;
+}
+
+// Render both weather sections from the active forecast.
+function render() {
+  const { city, data } = shown;
+  const { current, current_units: units, daily } = data;
+  const night = current.is_day === 0;
+  const [description, icon] = weather(current.weather_code, night);
+  el("current").classList.toggle("night", night);
+  el("place").textContent = cityName(city, false);
+  el("condition").textContent = icon + " " + description;
+  el("temperature").textContent = temperature(current.temperature_2m, units.temperature_2m);
+  el("feels").textContent = temperature(current.apparent_temperature, units.apparent_temperature || units.temperature_2m);
+  el("humidity").textContent = measure(current.relative_humidity_2m, units.relative_humidity_2m);
+  el("wind").textContent = measure(current.wind_speed_10m, units.wind_speed_10m);
+  el("days").replaceChildren();
+  for (let i = 0; i < 7; i++) el("days").append(dayCard(daily, data.daily_units || {}, i));
+  el("report").hidden = false;
+}
+
+// Reject incomplete payloads before displaying them.
+function validForecast(data) {
+  if (!data?.current || !data.current_units || !data.daily) return false;
+  for (const field of ["time", "weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_probability_max"]) {
+    if (!Array.isArray(data.daily[field]) || data.daily[field].length < 7) return false;
+  }
+  return true;
+}
+
 // Turn HTTP and network failures into the same recoverable request error.
 async function getJSON(url) {
   const response = await fetch(url);
@@ -60,10 +143,14 @@ async function getJSON(url) {
   return await response.json();
 }
 
-// Display the selected location and its coordinates.
-function showCity(city) {
+// Fetch a forecast for the selected coordinates and display it.
+async function loadWeather(city) {
+  const data = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`);
+  if (!validForecast(data)) throw new Error("Incomplete forecast");
+  shown = { city, data };
+  render();
   el("query").value = city.name;
-  el("message").textContent = cityName(city, true) + " (" + city.latitude + "، " + city.longitude + ")";
+  el("message").textContent = "";
 }
 
 // Resolve a city name and ask for a choice only when needed.
@@ -74,7 +161,7 @@ async function search(query) {
   if (!cities.length) {
     el("message").textContent = "شهری با این نام پیدا نشد";
   } else if (cities.length === 1) {
-    showCity(cities[0]);
+    await loadWeather(cities[0]);
   } else {
     el("message").textContent = "شهر موردنظر را انتخاب کنید.";
     for (const city of cities) el("matches").append(cityButton(city, cities));
@@ -86,6 +173,7 @@ async function runRequest(action, input) {
   if (busy) return;
   busy = true;
   el("submit").disabled = true;
+  el("report").hidden = true;
   el("matches").replaceChildren();
   el("message").textContent = "در حال دریافت اطلاعات…";
   try {
