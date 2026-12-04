@@ -5,6 +5,30 @@ function el(id) {
   return document.getElementById(id);
 }
 
+// Read saved preferences and weather, tolerating damaged or unavailable storage.
+function read(key) {
+  try {
+    return JSON.parse(localStorage.getItem("my-weather:" + key));
+  } catch {
+    return null;
+  }
+}
+
+// Keep the page usable when browser storage is full or disabled.
+function save(key, value) {
+  try {
+    localStorage.setItem("my-weather:" + key, JSON.stringify(value));
+  } catch {
+    // The current view still works in memory.
+  }
+}
+
+const freshFor = 30 * 60 * 1000;
+// Share the forecast between all names for a coordinate pair.
+function keyFor(city) {
+  return "forecast:" + city.latitude + "," + city.longitude;
+}
+
 const numbers = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
 let shown = null;
 let busy = false;
@@ -127,7 +151,7 @@ function render() {
   el("report").hidden = false;
 }
 
-// Reject incomplete payloads before displaying them.
+// Reject incomplete payloads before putting them in storage or on screen.
 function validForecast(data) {
   if (!data?.current || !data.current_units || !data.daily) return false;
   for (const field of ["time", "weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_probability_max"]) {
@@ -143,14 +167,32 @@ async function getJSON(url) {
   return await response.json();
 }
 
-// Fetch a forecast for the selected coordinates and display it.
+// Load fresh weather, reuse a recent entry, or recover from a failed refresh.
 async function loadWeather(city) {
-  const data = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`);
-  if (!validForecast(data)) throw new Error("Incomplete forecast");
+  const key = keyFor(city);
+  const entry = read(key);
+  const cached = Number.isFinite(entry?.time) && validForecast(entry.data);
+  const age = cached ? Date.now() - entry.time : Infinity;
+  let data;
+  let notice = "";
+  if (age >= 0 && age < freshFor) {
+    data = entry.data;
+    notice = "از حافظهٔ محلی، دریافت‌شده در " + numbers.format(Math.floor(age / 60000)) + " دقیقه پیش";
+  } else {
+    try {
+      data = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`);
+      if (!validForecast(data)) throw new Error("Incomplete forecast");
+      save(key, { time: Date.now(), data });
+    } catch (error) {
+      if (!cached) throw error;
+      data = entry.data;
+      notice = "دریافت اطلاعات تازه ممکن نشد. داده‌ی قدیمی نمایش داده می‌شود.";
+    }
+  }
   shown = { city, data };
   render();
   el("query").value = city.name;
-  el("message").textContent = "";
+  el("message").textContent = notice;
 }
 
 // Resolve a city name and ask for a choice only when needed.
